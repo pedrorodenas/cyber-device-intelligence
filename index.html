@@ -205,7 +205,8 @@ async function runExtendedPermission(kind){
  }finally{btn.disabled=false}
 }
 document.querySelectorAll('[data-permission]').forEach(b=>b.addEventListener('click',()=>runExtendedPermission(b.dataset.permission)));
-\n$('scan').disabled=false;$('scan').addEventListener('click',scan);$('refresh').addEventListener('click',scan);$('export').addEventListener('click',()=>{if(!snapshot)return;let a=document.createElement('a'),u=URL.createObjectURL(new Blob([JSON.stringify(snapshot,null,2)],{type:'application/json'}));a.href=u;a.download='cyber-device-intelligence.json';a.click();URL.revokeObjectURL(u)});
+
+$('scan').disabled=false;$('scan').addEventListener('click',scan);$('refresh').addEventListener('click',scan);$('export').addEventListener('click',()=>{if(!snapshot)return;let a=document.createElement('a'),u=URL.createObjectURL(new Blob([JSON.stringify(snapshot,null,2)],{type:'application/json'}));a.href=u;a.download='cyber-device-intelligence.json';a.click();URL.revokeObjectURL(u)});
 scan();
 </script></body></html>
 <!-- Deployment retry: fresh GitHub Pages artifact for the location map update. -->
