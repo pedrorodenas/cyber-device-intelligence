@@ -21,7 +21,7 @@ main{max-width:1450px;margin:auto;padding:25px clamp(14px,3vw,38px) 50px}
 <header><div class="brand"><div class="logo">F</div><div><h1>Cyber Device Intelligence</h1><p>Kup Consultores · Visitor Device Watch</p></div></div><div class="status" id="status">● ESPERANDO INICIO</div></header>
 <main>
 <section class="hero"><div><h2>Información del dispositivo conectado</h2><p>Inventario técnico disponible desde el navegador actual.</p></div><div class="actions"><button class="primary" id="scan">Obtener mi información</button><button id="refresh" disabled>Actualizar</button><button id="export" disabled>Exportar JSON</button></div></section>
-<div class="notice"><strong>Privacidad:</strong> al abrir esta página se consultan automáticamente la IP pública y los datos aproximados de red/localización para mostrarlos en este panel. La IP se comunica al proveedor externo <a href="https://ipwho.is/" target="_blank" rel="noopener">ipwho.is</a> y, si no responde, a <a href="https://ipapi.co/" target="_blank" rel="noopener">ipapi.co</a>. Kup Consultores no almacena estos datos ni recibe una copia. La ubicación es aproximada. La consulta externa puede no estar disponible si el navegador, la red o un bloqueador la impide.</div>
+<div class="notice"><strong>Privacidad:</strong> al abrir esta página se consultan automáticamente la IP pública y los datos aproximados de red/localización para mostrarlos en este panel. La IP se comunica primero al proveedor externo <a href="https://ipwho.is/" target="_blank" rel="noopener">ipwho.is</a>. Si no responde, se prueba <a href="https://ipapi.co/" target="_blank" rel="noopener">ipapi.co</a> y, en último lugar, <a href="https://geojs.io/" target="_blank" rel="noopener">GeoJS</a>. Kup Consultores no almacena estos datos ni recibe una copia. La ubicación es aproximada. La consulta externa puede no estar disponible si el navegador, la red o un bloqueador la impide.</div>
 <div class="grid">
 <section class="card wide"><h3><span class="ico">◈</span> Identidad de red e IP pública</h3><div class="tiles">
 <div class="tile"><span class="k">IP pública</span><div class="metric" id="ip">—</div><span class="sub">Detectada externamente</span></div>
@@ -75,11 +75,6 @@ async function lookupPublicIP(){
  };
  const providers=[
   async()=>{
-   const j=await getJSON('https://get.geojs.io/v1/ip/geo.json');
-   if(!j.ip)throw new Error('GeoJS no devolvió una IP');
-   return {ip:j.ip,type:j.ip.includes(':')?'IPv6':'IPv4',connection:{isp:j.organization_name||j.organization,org:j.organization,asn:j.asn},country:j.country,region:j.region,city:j.city,postal:null,latitude:j.latitude,longitude:j.longitude,timezone:j.timezone,provider:'GeoJS'};
-  },
-  async()=>{
    const j=await getJSON('https://ipwho.is/');
    if(!j.success||!j.ip)throw new Error(j.message||'Respuesta no válida');
    return {ip:j.ip,type:j.type,connection:j.connection||{},country:j.country,region:j.region,city:j.city,postal:j.postal,latitude:j.latitude,longitude:j.longitude,timezone:j.timezone?.id,provider:'ipwho.is'};
@@ -88,6 +83,11 @@ async function lookupPublicIP(){
    const j=await getJSON('https://ipapi.co/json/');
    if(j.error||!j.ip)throw new Error(j.reason||'Respuesta no válida');
    return {ip:j.ip,type:(j.version||'').toUpperCase(),connection:{isp:j.org,org:j.org,asn:j.asn,domain:j.hostname},country:j.country_name||j.country,region:j.region,city:j.city,postal:j.postal,latitude:j.latitude,longitude:j.longitude,timezone:j.timezone,provider:'ipapi.co'};
+  },
+  async()=>{
+   const j=await getJSON('https://get.geojs.io/v1/ip/geo.json');
+   if(!j.ip)throw new Error('GeoJS no devolvió una IP');
+   return {ip:j.ip,type:j.ip.includes(':')?'IPv6':'IPv4',connection:{isp:j.organization_name||j.organization,org:j.organization,asn:j.asn},country:j.country,region:j.region,city:j.city,postal:null,latitude:j.latitude,longitude:j.longitude,timezone:j.timezone,provider:'GeoJS'};
   }
  ];
  for(const provider of providers){
