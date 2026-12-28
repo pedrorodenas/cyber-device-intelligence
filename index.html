@@ -21,7 +21,7 @@ main{max-width:1450px;margin:auto;padding:25px clamp(14px,3vw,38px) 50px}
 <header><div class="brand"><div class="logo">F</div><div><h1>Cyber Device Intelligence</h1><p>Kup Consultores · Visitor Device Watch</p></div></div><div class="status" id="status">● ESPERANDO INICIO</div></header>
 <main>
 <section class="hero"><div><h2>Información del dispositivo conectado</h2><p>Inventario técnico disponible desde el navegador actual.</p></div><div class="actions"><button class="primary" id="scan">Obtener mi información</button><button id="refresh" disabled>Actualizar</button><button id="export" disabled>Exportar JSON</button></div></section>
-<div class="notice"><strong>Privacidad:</strong> este prototipo solo consulta datos técnicos accesibles desde el navegador y datos públicos asociados a la IP. No identifica a una persona, no accede a archivos, cámara, micrófono, contraseñas ni historial. La consulta de IP/geolocalización se realiza únicamente al pulsar el botón y se envía a un proveedor externo (<a href="https://ipwho.is/" target="_blank" rel="noopener">ipwho.is</a>). La ubicación es aproximada. No se envían los datos de este panel a un servidor de Kup Consultores.<br><label style="display:block;margin-top:10px;color:#fff"><input type="checkbox" id="consent"> He leído el aviso y autorizo la consulta de mi IP pública y sus datos aproximados de red/localización.</label></div>
+<div class="notice"><strong>Privacidad:</strong> este prototipo solo consulta datos técnicos accesibles desde el navegador y datos públicos asociados a la IP. No identifica a una persona, no accede a archivos, cámara, micrófono, contraseñas ni historial. La consulta de IP/geolocalización se realiza únicamente al pulsar el botón y se envía a un proveedores externos (<a href="https://ipwho.is/" target="_blank" rel="noopener">ipwho.is</a> y <a href="https://ipapi.co/" target="_blank" rel="noopener">ipapi.co</a>, este último solo como alternativa si el primero no responde). La ubicación es aproximada. No se envían los datos de este panel a un servidor de Kup Consultores.<br><label style="display:block;margin-top:10px;color:#fff"><input type="checkbox" id="consent"> He leído el aviso y autorizo la consulta de mi IP pública y sus datos aproximados de red/localización.</label></div>
 <div class="grid">
 <section class="card wide"><h3><span class="ico">◈</span> Identidad de red e IP pública</h3><div class="tiles">
 <div class="tile"><span class="k">IP pública</span><div class="metric" id="ip">—</div><span class="sub">Detectada externamente</span></div>
@@ -62,6 +62,54 @@ $('hardware').innerHTML=row('Núcleos lógicos',safe(d.hardware.logicalCores))+r
 $('connection').innerHTML=row('Tipo de red',safe(d.connectivity.type))+row('Calidad estimada',safe(d.connectivity.effectiveType))+row('Ancho de banda estimado',safe(d.connectivity.downlinkMbps))+row('Latencia estimada',safe(d.connectivity.rttMs))+row('Ahorro de datos',safe(d.connectivity.saveData))+row('Conexión',safe(d.browser.online));
 $('session').innerHTML=row('Fecha y hora local',safe(d.locale.localTime))+row('Zona horaria',safe(d.locale.timezone))+row('Desfase UTC (min)',d.locale.utcOffset)+row('Idioma',safe(d.locale.language))+row('Referente',safe(d.locale.referrer))+row('Captura',safe(d.capturedAt));$('capabilities').innerHTML=Object.entries(d.capabilities).map(([k,v])=>row(k,safe(v?'Disponible':'No disponible'))).join('');$('storage').innerHTML=row('Uso estimado',safe(d.storage.usageMB)+' MB')+row('Cuota estimada',safe(d.storage.quotaMB)+' MB')+row('Ocupación',safe(d.storage.percent))+row('Nota','Cuota del almacenamiento web, no del disco físico',true);$('preferences').innerHTML=Object.entries(d.preferences).map(([k,v])=>row(k,safe(v))).join('');$('permissions').innerHTML=Object.entries(d.permissions).map(([k,v])=>row(k,safe(v))).join('')||row('Estado','No expuesto por este navegador',true);
 }
-async function scan(){ $('scan').disabled=true;$('status').textContent='● CONSULTANDO';let d=await enrich(collect());render(d);try{let r=await fetch('https://ipwho.is/');let j=await r.json();if(j.success){d.network={ip:j.ip,version:j.type,isp:j.connection?.isp,org:j.connection?.org,asn:j.connection?.asn,domain:j.connection?.domain,country:j.country,region:j.region,city:j.city,postal:j.postal,latitude:j.latitude,longitude:j.longitude,timezone:j.timezone?.id};$('ip').textContent=j.ip||'—';$('isp').textContent=j.connection?.isp||'No disponible';$('asn').textContent=j.connection?.asn||'No disponible';$('country').textContent=j.country||'—';$('netmore').innerHTML=row('Versión IP',safe(j.type))+row('Organización',safe(j.connection?.org))+row('Dominio',safe(j.connection?.domain))+row('Código postal aproximado',safe(j.postal))+row('Zona horaria IP',safe(j.timezone?.id));$('location').innerHTML=`<div><b>${safe(j.city)}, ${safe(j.region)}</b>${safe(j.country)}<br><span class="sub">Coordenadas aproximadas: ${safe(j.latitude)}, ${safe(j.longitude)}</span><br><a style="color:#42d7e8" target="_blank" rel="noopener" href="https://www.openstreetmap.org/?mlat=${encodeURIComponent(j.latitude)}&mlon=${encodeURIComponent(j.longitude)}#map=10/${encodeURIComponent(j.latitude)}/${encodeURIComponent(j.longitude)}">Ver zona en OpenStreetMap</a></div>`;$('locmore').innerHTML=row('Precisión', 'Aproximada por IP',true)+row('Proveedor de geolocalización','ipwho.is');}else throw Error(j.message||'Respuesta no válida');}catch(e){d.network.error='No se pudo consultar la IP pública: '+e.message;$('ip').textContent='Error';$('location').textContent='No se pudo obtener la geolocalización por IP.';$('netmore').innerHTML=row('Estado',safe(e.message),true)}snapshot=d;$('status').textContent='● DATOS ACTUALIZADOS';$('scan').disabled=false;$('refresh').disabled=false;$('export').disabled=false}
+async function lookupPublicIP(){
+ const errors=[];
+ const providers=[
+  async()=>{
+   const response=await fetch('https://ipwho.is/',{cache:'no-store'});
+   if(!response.ok)throw new Error('ipwho.is HTTP '+response.status);
+   const j=await response.json();
+   if(!j.success||!j.ip)throw new Error(j.message||'Respuesta no válida de ipwho.is');
+   return {ip:j.ip,type:j.type,connection:j.connection||{},country:j.country,region:j.region,city:j.city,postal:j.postal,latitude:j.latitude,longitude:j.longitude,timezone:j.timezone?.id,provider:'ipwho.is'};
+  },
+  async()=>{
+   const response=await fetch('https://ipapi.co/json/',{cache:'no-store'});
+   if(!response.ok)throw new Error('ipapi.co HTTP '+response.status);
+   const j=await response.json();
+   if(j.error||!j.ip)throw new Error(j.reason||'Respuesta no válida de ipapi.co');
+   return {ip:j.ip,type:(j.version||'').toUpperCase(),connection:{isp:j.org,org:j.org,asn:j.asn,domain:j.hostname},country:j.country_name||j.country,region:j.region,city:j.city,postal:j.postal,latitude:j.latitude,longitude:j.longitude,timezone:j.timezone,provider:'ipapi.co'};
+  }
+ ];
+ for(const provider of providers){try{return await provider()}catch(e){errors.push(e.message||String(e))}}
+ throw new Error(errors.join(' · '));
+}
+async function scan(){
+ $('scan').disabled=true;$('refresh').disabled=true;$('status').textContent='● CONSULTANDO';
+ let d=await enrich(collect());render(d);
+ try{
+  const j=await lookupPublicIP();
+  d.network={ip:j.ip,version:j.type,isp:j.connection?.isp,org:j.connection?.org,asn:j.connection?.asn,domain:j.connection?.domain,country:j.country,region:j.region,city:j.city,postal:j.postal,latitude:j.latitude,longitude:j.longitude,timezone:j.timezone,provider:j.provider};
+  $('ip').textContent=j.ip||'—';
+  $('isp').textContent=j.connection?.isp||j.connection?.org||'No disponible';
+  $('asn').textContent=j.connection?.asn||'No disponible';
+  $('country').textContent=j.country||'—';
+  $('netmore').innerHTML=row('Proveedor utilizado',safe(j.provider))+row('Versión IP',safe(j.type))+row('Organización',safe(j.connection?.org))+row('Dominio',safe(j.connection?.domain))+row('Código postal aproximado',safe(j.postal))+row('Zona horaria IP',safe(j.timezone));
+  const hasCoordinates=Number.isFinite(Number(j.latitude))&&Number.isFinite(Number(j.longitude))&&j.latitude!==null&&j.longitude!==null;
+  if(hasCoordinates){
+   $('location').innerHTML=`<div><b>${safe(j.city)}, ${safe(j.region)}</b>${safe(j.country)}<br><span class="sub">Coordenadas aproximadas: ${safe(j.latitude)}, ${safe(j.longitude)}</span><br><a style="color:#42d7e8" target="_blank" rel="noopener" href="https://www.openstreetmap.org/?mlat=${encodeURIComponent(j.latitude)}&mlon=${encodeURIComponent(j.longitude)}#map=10/${encodeURIComponent(j.latitude)}/${encodeURIComponent(j.longitude)}">Ver zona en OpenStreetMap</a></div>`;
+  }else{
+   $('location').innerHTML='<div><b>Ubicación parcial</b>El proveedor no ha facilitado coordenadas para esta conexión.</div>';
+  }
+  $('locmore').innerHTML=row('Precisión','Aproximada por IP',true)+row('Proveedor de geolocalización',safe(j.provider));
+ }catch(e){
+  d.network.error='No se pudo consultar la IP pública: '+e.message;
+  $('ip').textContent='No disponible';$('isp').textContent='No disponible';$('asn').textContent='No disponible';$('country').textContent='No disponible';
+  $('location').innerHTML='<div><b>Consulta no disponible</b>No se pudo obtener la ubicación aproximada de esta conexión.</div>';
+  $('netmore').innerHTML=row('Diagnóstico',safe(e.message),true);
+  $('locmore').innerHTML=row('Estado','No disponible: fallaron los dos proveedores',true);
+ }
+ snapshot=d;$('status').textContent=d.network.error?'● CONSULTA DE RED NO DISPONIBLE':'● DATOS ACTUALIZADOS';
+ $('scan').disabled=false;$('refresh').disabled=false;$('export').disabled=false;
+}
 $('scan').disabled=true;$('consent').addEventListener('change',()=>{$('scan').disabled=!$('consent').checked});$('scan').addEventListener('click',scan);$('refresh').addEventListener('click',scan);$('export').addEventListener('click',()=>{if(!snapshot)return;let a=document.createElement('a'),u=URL.createObjectURL(new Blob([JSON.stringify(snapshot,null,2)],{type:'application/json'}));a.href=u;a.download='cyber-device-intelligence.json';a.click();URL.revokeObjectURL(u)});
 </script></body></html>
