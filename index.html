@@ -119,7 +119,7 @@ async function scan(){
   const hasCoordinates=j.latitude!==null&&j.latitude!==undefined&&j.longitude!==null&&j.longitude!==undefined&&Number.isFinite(Number(j.latitude))&&Number.isFinite(Number(j.longitude));
   if(hasCoordinates){
    const lat=Number(j.latitude),lon=Number(j.longitude);
-   $('location').innerHTML=`<iframe title="Mapa de localización aproximada" width="100%" height="240" style="border:0;display:block" loading="lazy" referrerpolicy="no-referrer" src="https://www.openstreetmap.org/export/embed.html?bbox=${encodeURIComponent((lon-0.025)+','+(lat-0.015)+','+(lon+0.025)+','+(lat+0.015))}&layer=mapnik&marker=${encodeURIComponent(lat+','+lon)}"></iframe>`;
+   $('location').innerHTML=`<a href="https://www.openstreetmap.org/?mlat=${encodeURIComponent(lat)}&mlon=${encodeURIComponent(lon)}#map=15/${encodeURIComponent(lat)}/${encodeURIComponent(lon)}" target="_blank" rel="noopener noreferrer" aria-label="Abrir ubicación aproximada en OpenStreetMap" title="Abrir ubicación en OpenStreetMap" style="display:block;width:100%;height:240px;position:relative"><iframe title="Mapa de localización aproximada" width="100%" height="240" style="border:0;display:block;pointer-events:none" loading="lazy" referrerpolicy="no-referrer" src="https://www.openstreetmap.org/export/embed.html?bbox=${encodeURIComponent((lon-0.025)+','+(lat-0.015)+','+(lon+0.025)+','+(lat+0.015))}&layer=mapnik&marker=${encodeURIComponent(lat+','+lon)}"></iframe><span style="position:absolute;inset:0;cursor:pointer" aria-hidden="true"></span></a>`;
   }else{
    $('location').innerHTML='<div><b>Ubicación parcial</b>El proveedor no ha facilitado coordenadas para mostrar el mapa.</div>';
   }
