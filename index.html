@@ -20,7 +20,7 @@ main{max-width:1450px;margin:auto;padding:25px clamp(14px,3vw,38px) 50px}
 <body>
 <header><div class="brand"><div class="logo">F</div><div><h1>Cyber Device Intelligence</h1><p>Kup Consultores · Visitor Device Watch</p></div></div><div class="status" id="status">● ESPERANDO INICIO</div></header>
 <main>
-<section class="hero"><div><h2>Información técnica del dispositivo conectado</h2><p>Inventario disponible desde el navegador actual (puede ser diferente según el navegador).</p></div><div class="actions"><button class="primary" id="scan">Obtener mi información</button><button id="refresh" disabled>Actualizar</button><button id="export" disabled>Exportar JSON</button><button id="export-pdf" disabled>Exportar PDF</button></div></section>
+<section class="hero"><div><h2>Información técnica del dispositivo conectado</h2><p>Inventario disponible desde el navegador actual (puede ser diferente según el navegador).</p></div><div class="actions"><button class="primary" id="scan">Obtener mi información</button><button id="export" disabled>Exportar JSON</button><button id="export-pdf" disabled>Exportar PDF</button></div></section>
 <div class="notice"><strong>Privacidad:</strong> al abrir esta página se consultan automáticamente la IP pública y los datos aproximados de red/localización para mostrarlos en este panel. La IP se comunica primero al proveedor externo <a href="https://ipwho.is/" target="_blank" rel="noopener">ipwho.is</a>. Si no responde, se prueba <a href="https://ipapi.co/" target="_blank" rel="noopener">ipapi.co</a> y, en último lugar, <a href="https://geojs.io/" target="_blank" rel="noopener">GeoJS</a>. Kup Consultores no almacena estos datos ni recibe una copia. La ubicación es aproximada. La consulta externa puede no estar disponible si el navegador, la red o un bloqueador la impide.</div>
 <div class="grid">
 <section class="card wide"><h3><span class="ico">◈</span> Identidad de red e IP pública</h3><div class="tiles">
@@ -39,7 +39,6 @@ main{max-width:1450px;margin:auto;padding:25px clamp(14px,3vw,38px) 50px}
 <section class="card"><h3><span class="ico">⌘</span> Capacidades del navegador</h3><div id="capabilities"></div></section>
 <section class="card"><h3><span class="ico">▧</span> Almacenamiento web</h3><div id="storage"></div></section>
 <section class="card"><h3><span class="ico">⚙</span> Preferencias y privacidad</h3><div id="preferences"></div></section>
-<section class="card full"><h3><span class="ico">◉</span> Estado de permisos</h3><div id="permissions"></div><p class="sub">Solo se consulta el estado; no se solicita acceso.</p></section>
 <section class="card full"><h3><span class="ico">ⓘ</span> Análisis ampliado con permisos</h3>
 <p class="sub" style="margin:-5px 0 14px">Cada opción explica qué dato puede facilitar y para qué se utiliza. El acceso solo se inicia cuando pulsas su botón; puedes cancelar la solicitud en el navegador. Los datos se muestran en esta página y no se envían ni se guardan.</p>
 <div class="tiles" id="extended-permissions">
@@ -69,7 +68,7 @@ $('browser').innerHTML=row('Navegador',safe(d.browser.name))+row('Versión',safe
 $('screen').innerHTML=row('Resolución pantalla',d.display.screen)+row('Área disponible',d.display.available)+row('Ventana web',d.display.viewport)+row('Escala píxel',d.display.pixelRatio)+row('Profundidad color',d.display.colorDepth)+row('Orientación',safe(d.display.orientation))+row('Puntos táctiles',d.display.touchPoints);
 $('hardware').innerHTML=row('Núcleos lógicos de CPU',safe(d.hardware.logicalCores))+row('Memoria estimada (GB)',safe(d.hardware.deviceMemoryGB))+row('Arquitectura',safe(d.hardware.architecture))+row('Bits del sistema',safe(d.hardware.bitness))+row('Factor de forma',safe(d.hardware.formFactors))+row('Puntos táctiles',safe(d.hardware.maxTouchPoints))+row('Modelo / fabricante','Información restringida por el navegador',true);
 $('connection').innerHTML=row('Estado de conexión',safe(d.connectivity.online))+row('Tipo de conexión',safe(d.connectivity.type))+row('Calidad estimada',safe(d.connectivity.effectiveType))+row('Velocidad estimada de descarga (Mbps)',safe(d.connectivity.downlinkMbps))+row('Latencia estimada (ms)',safe(d.connectivity.rttMs))+row('Ahorro de datos',safe(d.connectivity.saveData))+row('Última comprobación',safe(d.connectivity.checkedAt))+row('Método','Estimaciones comunicadas por el navegador; no es una prueba activa de velocidad',true);
-$('session').innerHTML=row('Fecha y hora local',safe(d.locale.localTime))+row('Zona horaria',safe(d.locale.timezone))+row('Desfase UTC (min)',d.locale.utcOffset)+row('Idioma',safe(d.locale.language))+row('Referente',safe(d.locale.referrer))+row('Captura',safe(d.capturedAt));$('capabilities').innerHTML=Object.entries(d.capabilities).map(([k,v])=>row(k,safe(v?'Disponible':'No disponible'))).join('');$('storage').innerHTML=row('Uso estimado',safe(d.storage.usageMB)+' MB')+row('Cuota estimada',safe(d.storage.quotaMB)+' MB')+row('Espacio disponible estimado',safe(d.storage.availableMB)+' MB')+row('Ocupación',safe(d.storage.percent))+row('Almacenamiento persistente',safe(d.storage.persistent))+row('LocalStorage',safe(d.storage.localStorage))+row('SessionStorage',safe(d.storage.sessionStorage))+row('IndexedDB',safe(d.storage.indexedDB))+row('Cache API',safe(d.storage.cacheAPI))+row('Service Worker',safe(d.storage.serviceWorker))+row('Storage API',safe(d.storage.storageAPI))+row('Nota','Cuota del almacenamiento web, no del disco físico. No se leen datos guardados.',true);$('preferences').innerHTML=row('Idioma principal',safe(d.preferences.language))+row('Idiomas preferidos',safe(d.preferences.languages))+row('Zona horaria',safe(d.preferences.timezone))+row('Preferencia de color',safe(d.preferences.colorScheme))+row('Movimiento',safe(d.preferences.reducedMotion))+row('Contraste',safe(d.preferences.contrast))+row('Cookies',safe(d.preferences.cookies))+row('Global Privacy Control',safe(d.preferences.globalPrivacyControl))+row('Do Not Track',safe(d.preferences.doNotTrack))+row('Contexto seguro (HTTPS)',safe(d.preferences.secureContext));$('permissions').innerHTML=Object.entries(d.permissions).length?'<div class="tiles">'+Object.entries(d.permissions).map(([k,v])=>`<div class="tile"><span class="k">${safe(k)}</span><div class="metric">${safe(v)}</div></div>`).join('')+'</div>':'<div class="tiles"><div class="tile"><span class="k">Estado</span><div class="metric">No expuesto</div><span class="sub">No compatible con este navegador</span></div></div>';
+$('session').innerHTML=row('Fecha y hora local',safe(d.locale.localTime))+row('Zona horaria',safe(d.locale.timezone))+row('Desfase UTC (min)',d.locale.utcOffset)+row('Idioma',safe(d.locale.language))+row('Referente',safe(d.locale.referrer))+row('Captura',safe(d.capturedAt));$('capabilities').innerHTML=Object.entries(d.capabilities).map(([k,v])=>row(k,safe(v?'Disponible':'No disponible'))).join('');$('storage').innerHTML=row('Uso estimado',safe(d.storage.usageMB)+' MB')+row('Cuota estimada',safe(d.storage.quotaMB)+' MB')+row('Espacio disponible estimado',safe(d.storage.availableMB)+' MB')+row('Ocupación',safe(d.storage.percent))+row('Almacenamiento persistente',safe(d.storage.persistent))+row('LocalStorage',safe(d.storage.localStorage))+row('SessionStorage',safe(d.storage.sessionStorage))+row('IndexedDB',safe(d.storage.indexedDB))+row('Cache API',safe(d.storage.cacheAPI))+row('Service Worker',safe(d.storage.serviceWorker))+row('Storage API',safe(d.storage.storageAPI))+row('Nota','Cuota del almacenamiento web, no del disco físico. No se leen datos guardados.',true);$('preferences').innerHTML=row('Idioma principal',safe(d.preferences.language))+row('Idiomas preferidos',safe(d.preferences.languages))+row('Zona horaria',safe(d.preferences.timezone))+row('Preferencia de color',safe(d.preferences.colorScheme))+row('Movimiento',safe(d.preferences.reducedMotion))+row('Contraste',safe(d.preferences.contrast))+row('Cookies',safe(d.preferences.cookies))+row('Global Privacy Control',safe(d.preferences.globalPrivacyControl))+row('Do Not Track',safe(d.preferences.doNotTrack))+row('Contexto seguro (HTTPS)',safe(d.preferences.secureContext));
 }
 async function lookupPublicIP(){
  const errors=[];
@@ -106,7 +105,7 @@ async function lookupPublicIP(){
  throw new Error('No se pudo acceder a los servicios de IP. Detalles: '+errors.join(' | '));
 }
 async function scan(){
- $('scan').disabled=true;$('refresh').disabled=true;$('status').textContent='● CONSULTANDO';
+ $('scan').disabled=true;$('status').textContent='● CONSULTANDO';
  let d=null;
  try{
   d=collect();
@@ -116,7 +115,7 @@ async function scan(){
    render(d);
   }catch(enrichError){
    d.enrichmentError=enrichError.message||String(enrichError);
-   $('permissions').innerHTML=row('Diagnóstico',safe(d.enrichmentError),true);
+   
   }
   const j=await lookupPublicIP();
   d.network={ip:j.ip,version:j.type,isp:j.connection?.isp,org:j.connection?.org,asn:j.connection?.asn,domain:j.connection?.domain,country:j.country,region:j.region,city:j.city,postal:j.postal,latitude:j.latitude,longitude:j.longitude,timezone:j.timezone,provider:j.provider};
@@ -146,7 +145,7 @@ async function scan(){
   const failed=!!d?.network?.error;
   const partial=!failed&&(d?.network?.latitude==null||d?.network?.longitude==null);
   $('status').textContent=failed?'● CONSULTA NO DISPONIBLE':(partial?'● DATOS PARCIALES':'● DATOS ACTUALIZADOS');
-  $('scan').disabled=false;$('refresh').disabled=false;$('export').disabled=!d;$('export-pdf').disabled=!d;
+  $('scan').disabled=false;$('export').disabled=!d;$('export-pdf').disabled=!d;
  }
 }
 
@@ -209,7 +208,7 @@ document.querySelectorAll('[data-permission]').forEach(b=>b.addEventListener('cl
 function exportPDF(){
  if(!snapshot)return;
  const report=snapshot;
- const labels={network:'Identidad de red e IP pública',device:'Dispositivo y plataforma',browser:'Navegador',display:'Pantalla y visualización',hardware:'Hardware expuesto por el navegador',connectivity:'Conectividad',locale:'Idioma, región y sesión',capabilities:'Capacidades del navegador',storage:'Almacenamiento web',preferences:'Preferencias y privacidad',permissions:'Estado de permisos'};
+ const labels={network:'Identidad de red e IP pública',device:'Dispositivo y plataforma',browser:'Navegador',display:'Pantalla y visualización',hardware:'Hardware expuesto por el navegador',connectivity:'Conectividad',locale:'Idioma, región y sesión',capabilities:'Capacidades del navegador',storage:'Almacenamiento web',preferences:'Preferencias y privacidad'};
  const esc=v=>String(v??'No disponible').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
  const value=v=>v===null||v===undefined?'No disponible':(typeof v==='object'?JSON.stringify(v):String(v));
  const sections=Object.entries(labels).filter(([key])=>report[key]&&typeof report[key]==='object').map(([key,title])=>{
@@ -231,7 +230,7 @@ function exportPDF(){
  win.document.open();win.document.write(html);win.document.close();
  win.onload=()=>{win.focus();win.print();};
 }
-$('scan').disabled=false;$('scan').addEventListener('click',scan);$('refresh').addEventListener('click',scan);$('export').addEventListener('click',()=>{if(!snapshot)return;let a=document.createElement('a'),u=URL.createObjectURL(new Blob([JSON.stringify(snapshot,null,2)],{type:'application/json'}));a.href=u;a.download='cyber-device-intelligence.json';a.click();URL.revokeObjectURL(u)});$('export-pdf').addEventListener('click',exportPDF);
+$('scan').disabled=false;$('scan').addEventListener('click',scan);$('export').addEventListener('click',()=>{if(!snapshot)return;let a=document.createElement('a'),u=URL.createObjectURL(new Blob([JSON.stringify(snapshot,null,2)],{type:'application/json'}));a.href=u;a.download='cyber-device-intelligence.json';a.click();URL.revokeObjectURL(u)});$('export-pdf').addEventListener('click',exportPDF);
 scan();
 </script></body></html>
 <!-- Deployment retry: fresh GitHub Pages artifact for the location map update. -->
