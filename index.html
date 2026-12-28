@@ -64,24 +64,37 @@ $('session').innerHTML=row('Fecha y hora local',safe(d.locale.localTime))+row('Z
 }
 async function lookupPublicIP(){
  const errors=[];
+ const getJSON=async(url)=>{
+  const controller=new AbortController();
+  const timer=setTimeout(()=>controller.abort(),6000);
+  try{
+   const response=await fetch(url,{method:'GET',mode:'cors',credentials:'omit',cache:'no-store',signal:controller.signal});
+   if(!response.ok)throw new Error('HTTP '+response.status);
+   return await response.json();
+  }finally{clearTimeout(timer)}
+ };
  const providers=[
   async()=>{
-   const response=await fetch('https://ipwho.is/',{cache:'no-store'});
-   if(!response.ok)throw new Error('ipwho.is HTTP '+response.status);
-   const j=await response.json();
-   if(!j.success||!j.ip)throw new Error(j.message||'Respuesta no válida de ipwho.is');
+   const j=await getJSON('https://get.geojs.io/v1/ip/geo.json');
+   if(!j.ip)throw new Error('GeoJS no devolvió una IP');
+   return {ip:j.ip,type:j.ip.includes(':')?'IPv6':'IPv4',connection:{isp:j.organization_name||j.organization,org:j.organization,asn:j.asn},country:j.country,region:j.region,city:j.city,postal:null,latitude:j.latitude,longitude:j.longitude,timezone:j.timezone,provider:'GeoJS'};
+  },
+  async()=>{
+   const j=await getJSON('https://ipwho.is/');
+   if(!j.success||!j.ip)throw new Error(j.message||'Respuesta no válida');
    return {ip:j.ip,type:j.type,connection:j.connection||{},country:j.country,region:j.region,city:j.city,postal:j.postal,latitude:j.latitude,longitude:j.longitude,timezone:j.timezone?.id,provider:'ipwho.is'};
   },
   async()=>{
-   const response=await fetch('https://ipapi.co/json/',{cache:'no-store'});
-   if(!response.ok)throw new Error('ipapi.co HTTP '+response.status);
-   const j=await response.json();
-   if(j.error||!j.ip)throw new Error(j.reason||'Respuesta no válida de ipapi.co');
+   const j=await getJSON('https://ipapi.co/json/');
+   if(j.error||!j.ip)throw new Error(j.reason||'Respuesta no válida');
    return {ip:j.ip,type:(j.version||'').toUpperCase(),connection:{isp:j.org,org:j.org,asn:j.asn,domain:j.hostname},country:j.country_name||j.country,region:j.region,city:j.city,postal:j.postal,latitude:j.latitude,longitude:j.longitude,timezone:j.timezone,provider:'ipapi.co'};
   }
  ];
- for(const provider of providers){try{return await provider()}catch(e){errors.push(e.message||String(e))}}
- throw new Error(errors.join(' · '));
+ for(const provider of providers){
+  try{return await provider()}
+  catch(e){errors.push(e.name==='AbortError'?'Tiempo de espera agotado':(e.message||String(e)))}
+ }
+ throw new Error('No se pudo acceder a los servicios de IP. Detalles: '+errors.join(' | '));
 }
 async function scan(){
  $('scan').disabled=true;$('refresh').disabled=true;$('status').textContent='● CONSULTANDO';
@@ -108,7 +121,7 @@ async function scan(){
   $('netmore').innerHTML=row('Diagnóstico',safe(e.message),true);
   $('locmore').innerHTML=row('Estado','No disponible: fallaron los dos proveedores',true);
  }
- snapshot=d;$('status').textContent=d.network.error?'● CONSULTA DE RED NO DISPONIBLE':'● DATOS ACTUALIZADOS';
+ snapshot=d;$('status').textContent=d.network.error?'● CONSULTA DE RED NO DISPONIBLE':(d.network.latitude==null||d.network.longitude==null?'● DATOS PARCIALES':'● DATOS ACTUALIZADOS');
  $('scan').disabled=false;$('refresh').disabled=false;$('export').disabled=false;
 }
 $('scan').disabled=false;$('scan').addEventListener('click',scan);$('refresh').addEventListener('click',scan);$('export').addEventListener('click',()=>{if(!snapshot)return;let a=document.createElement('a'),u=URL.createObjectURL(new Blob([JSON.stringify(snapshot,null,2)],{type:'application/json'}));a.href=u;a.download='cyber-device-intelligence.json';a.click();URL.revokeObjectURL(u)});
