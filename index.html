@@ -98,8 +98,17 @@ async function lookupPublicIP(){
 }
 async function scan(){
  $('scan').disabled=true;$('refresh').disabled=true;$('status').textContent='● CONSULTANDO';
- let d=await enrich(collect());render(d);
+ let d=null;
  try{
+  d=collect();
+  render(d);
+  try{
+   d=await Promise.race([enrich(d),new Promise((_,reject)=>setTimeout(()=>reject(new Error('La recopilación de datos del navegador ha superado el tiempo límite')),7000))]);
+   render(d);
+  }catch(enrichError){
+   d.enrichmentError=enrichError.message||String(enrichError);
+   $('permissions').innerHTML=row('Diagnóstico',safe(d.enrichmentError),true);
+  }
   const j=await lookupPublicIP();
   d.network={ip:j.ip,version:j.type,isp:j.connection?.isp,org:j.connection?.org,asn:j.connection?.asn,domain:j.connection?.domain,country:j.country,region:j.region,city:j.city,postal:j.postal,latitude:j.latitude,longitude:j.longitude,timezone:j.timezone,provider:j.provider};
   $('ip').textContent=j.ip||'—';
@@ -107,7 +116,7 @@ async function scan(){
   $('asn').textContent=j.connection?.asn||'No disponible';
   $('country').textContent=j.country||'—';
   $('netmore').innerHTML=row('Proveedor utilizado',safe(j.provider))+row('Versión IP',safe(j.type))+row('Organización',safe(j.connection?.org))+row('Dominio',safe(j.connection?.domain))+row('Código postal aproximado',safe(j.postal))+row('Zona horaria IP',safe(j.timezone));
-  const hasCoordinates=Number.isFinite(Number(j.latitude))&&Number.isFinite(Number(j.longitude))&&j.latitude!==null&&j.longitude!==null;
+  const hasCoordinates=j.latitude!==null&&j.latitude!==undefined&&j.longitude!==null&&j.longitude!==undefined&&Number.isFinite(Number(j.latitude))&&Number.isFinite(Number(j.longitude));
   if(hasCoordinates){
    $('location').innerHTML=`<div><b>${safe(j.city)}, ${safe(j.region)}</b>${safe(j.country)}<br><span class="sub">Coordenadas aproximadas: ${safe(j.latitude)}, ${safe(j.longitude)}</span><br><a style="color:#42d7e8" target="_blank" rel="noopener" href="https://www.openstreetmap.org/?mlat=${encodeURIComponent(j.latitude)}&mlon=${encodeURIComponent(j.longitude)}#map=10/${encodeURIComponent(j.latitude)}/${encodeURIComponent(j.longitude)}">Ver zona en OpenStreetMap</a></div>`;
   }else{
@@ -115,14 +124,20 @@ async function scan(){
   }
   $('locmore').innerHTML=row('Precisión','Aproximada por IP',true)+row('Proveedor de geolocalización',safe(j.provider));
  }catch(e){
-  d.network.error='No se pudo consultar la IP pública: '+e.message;
+  if(!d){d={capturedAt:new Date().toISOString(),network:{},device:{},browser:{},display:{},hardware:{},connectivity:{},locale:{}};}
+  d.network=d.network||{};
+  d.network.error='No se pudo completar la consulta: '+(e.message||String(e));
   $('ip').textContent='No disponible';$('isp').textContent='No disponible';$('asn').textContent='No disponible';$('country').textContent='No disponible';
   $('location').innerHTML='<div><b>Consulta no disponible</b>No se pudo obtener la ubicación aproximada de esta conexión.</div>';
-  $('netmore').innerHTML=row('Diagnóstico',safe(e.message),true);
-  $('locmore').innerHTML=row('Estado','No disponible: fallaron los dos proveedores',true);
+  $('netmore').innerHTML=row('Diagnóstico',safe(d.network.error),true);
+  $('locmore').innerHTML=row('Estado','Consulta no disponible',true);
+ }finally{
+  snapshot=d;
+  const failed=!!d?.network?.error;
+  const partial=!failed&&(d?.network?.latitude==null||d?.network?.longitude==null);
+  $('status').textContent=failed?'● CONSULTA NO DISPONIBLE':(partial?'● DATOS PARCIALES':'● DATOS ACTUALIZADOS');
+  $('scan').disabled=false;$('refresh').disabled=false;$('export').disabled=!d;
  }
- snapshot=d;$('status').textContent=d.network.error?'● CONSULTA DE RED NO DISPONIBLE':(d.network.latitude==null||d.network.longitude==null?'● DATOS PARCIALES':'● DATOS ACTUALIZADOS');
- $('scan').disabled=false;$('refresh').disabled=false;$('export').disabled=false;
 }
 $('scan').disabled=false;$('scan').addEventListener('click',scan);$('refresh').addEventListener('click',scan);$('export').addEventListener('click',()=>{if(!snapshot)return;let a=document.createElement('a'),u=URL.createObjectURL(new Blob([JSON.stringify(snapshot,null,2)],{type:'application/json'}));a.href=u;a.download='cyber-device-intelligence.json';a.click();URL.revokeObjectURL(u)});
 scan();
