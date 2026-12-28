@@ -122,7 +122,7 @@ async function scan(){
   }else{
    $('location').innerHTML='<div><b>Ubicación parcial</b>El proveedor no ha facilitado coordenadas para esta conexión.</div>';
   }
-  $('locmore').innerHTML=row('Precisión','Aproximada por IP',true)+row('Proveedor de geolocalización',safe(j.provider));
+  $('locmore').innerHTML=row('Precisión','Aproximada por IP',true)+row('Proveedor de geolocalización',safe(j.provider))+row('Ciudad',safe([j.city,j.region].filter(Boolean).join(', ')))+row('País',safe(j.country))+row('Coordenadas aproximadas',hasCoordinates?safe(j.latitude+', '+j.longitude):'No disponibles');
  }catch(e){
   if(!d){d={capturedAt:new Date().toISOString(),network:{},device:{},browser:{},display:{},hardware:{},connectivity:{},locale:{}};}
   d.network=d.network||{};
