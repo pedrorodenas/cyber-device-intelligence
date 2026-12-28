@@ -20,7 +20,7 @@ main{max-width:1450px;margin:auto;padding:25px clamp(14px,3vw,38px) 50px}
 <body>
 <header><div class="brand"><div class="logo">F</div><div><h1>Cyber Device Intelligence</h1><p>Kup Consultores · Visitor Device Watch</p></div></div><div class="status" id="status">● ESPERANDO INICIO</div></header>
 <main>
-<section class="hero"><div><h2>Información del dispositivo conectado</h2><p>Inventario técnico disponible desde el navegador actual.</p></div><div class="actions"><button class="primary" id="scan">Obtener mi información</button><button id="refresh" disabled>Actualizar</button><button id="export" disabled>Exportar JSON</button></div></section>
+<section class="hero"><div><h2>Información del dispositivo conectado</h2><p>Inventario técnico disponible desde el navegador actual.</p></div><div class="actions"><button class="primary" id="scan">Obtener mi información</button><button id="refresh" disabled>Actualizar</button><button id="export" disabled>Exportar JSON</button><button id="export-pdf" disabled>Exportar PDF</button></div></section>
 <div class="notice"><strong>Privacidad:</strong> al abrir esta página se consultan automáticamente la IP pública y los datos aproximados de red/localización para mostrarlos en este panel. La IP se comunica primero al proveedor externo <a href="https://ipwho.is/" target="_blank" rel="noopener">ipwho.is</a>. Si no responde, se prueba <a href="https://ipapi.co/" target="_blank" rel="noopener">ipapi.co</a> y, en último lugar, <a href="https://geojs.io/" target="_blank" rel="noopener">GeoJS</a>. Kup Consultores no almacena estos datos ni recibe una copia. La ubicación es aproximada. La consulta externa puede no estar disponible si el navegador, la red o un bloqueador la impide.</div>
 <div class="grid">
 <section class="card wide"><h3><span class="ico">◈</span> Identidad de red e IP pública</h3><div class="tiles">
@@ -146,7 +146,7 @@ async function scan(){
   const failed=!!d?.network?.error;
   const partial=!failed&&(d?.network?.latitude==null||d?.network?.longitude==null);
   $('status').textContent=failed?'● CONSULTA NO DISPONIBLE':(partial?'● DATOS PARCIALES':'● DATOS ACTUALIZADOS');
-  $('scan').disabled=false;$('refresh').disabled=false;$('export').disabled=!d;
+  $('scan').disabled=false;$('refresh').disabled=false;$('export').disabled=!d;$('export-pdf').disabled=!d;
  }
 }
 
@@ -206,7 +206,32 @@ async function runExtendedPermission(kind){
 }
 document.querySelectorAll('[data-permission]').forEach(b=>b.addEventListener('click',()=>runExtendedPermission(b.dataset.permission)));
 
-$('scan').disabled=false;$('scan').addEventListener('click',scan);$('refresh').addEventListener('click',scan);$('export').addEventListener('click',()=>{if(!snapshot)return;let a=document.createElement('a'),u=URL.createObjectURL(new Blob([JSON.stringify(snapshot,null,2)],{type:'application/json'}));a.href=u;a.download='cyber-device-intelligence.json';a.click();URL.revokeObjectURL(u)});
+function exportPDF(){
+ if(!snapshot)return;
+ const report=snapshot;
+ const labels={network:'Identidad de red e IP pública',device:'Dispositivo y plataforma',browser:'Navegador',display:'Pantalla y visualización',hardware:'Hardware expuesto por el navegador',connectivity:'Conectividad',locale:'Idioma, región y sesión',capabilities:'Capacidades del navegador',storage:'Almacenamiento web',preferences:'Preferencias y privacidad',permissions:'Estado de permisos'};
+ const esc=v=>String(v??'No disponible').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+ const value=v=>v===null||v===undefined?'No disponible':(typeof v==='object'?JSON.stringify(v):String(v));
+ const sections=Object.entries(labels).filter(([key])=>report[key]&&typeof report[key]==='object').map(([key,title])=>{
+  const rows=Object.entries(report[key]).map(([k,v])=>'<tr><th>'+esc(k)+'</th><td>'+esc(value(v))+'</td></tr>').join('');
+  return '<section><h2>'+esc(title)+'</h2><table>'+rows+'</table></section>';
+ }).join('');
+ const extended=[...document.querySelectorAll('#extended-permissions .tile')].map(tile=>{
+  const title=tile.querySelector('.k')?.textContent||'Permiso';
+  const result=tile.querySelector('.sub:last-child')?.textContent||'Sin consultar';
+  return '<tr><th>'+esc(title)+'</th><td>'+esc(result)+'</td></tr>';
+ }).join('');
+ const win=window.open('','_blank');
+ if(!win){alert('El navegador ha bloqueado la ventana del informe. Permite las ventanas emergentes para esta página e inténtalo de nuevo.');return;}
+ const html='<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Informe Cyber Device Intelligence</title><style>'+
+ 'body{font:13px/1.5 Arial,sans-serif;color:#172033;margin:28px}h1{font-size:22px;margin:0}header{border-bottom:2px solid #168ba4;padding-bottom:12px;margin-bottom:18px}header p,.meta{color:#536174;margin:5px 0}h2{font-size:15px;margin:20px 0 7px;color:#087f9b}table{width:100%;border-collapse:collapse;page-break-inside:avoid}th,td{text-align:left;vertical-align:top;padding:6px 8px;border:1px solid #d7dee8;overflow-wrap:anywhere}th{width:32%;background:#f1f5f9;font-weight:600}section{page-break-inside:avoid}footer{margin-top:24px;padding-top:10px;border-top:1px solid #ccd5e0;color:#536174;font-size:10px}@media print{body{margin:12mm}a{color:inherit;text-decoration:none}}'+
+ '</style></head><body><header><h1>Cyber Device Intelligence</h1><p>Kup Consultores · Visitor Device Watch</p><p class="meta">Informe generado: '+esc(new Date().toLocaleString())+' · Captura: '+esc(report.capturedAt||'No disponible')+'</p></header>'+
+ sections+'<section><h2>Análisis ampliado con permisos</h2><table>'+extended+'</table></section>'+
+ '<footer>Informe generado localmente en el navegador a partir de los datos disponibles en esta sesión. La geolocalización por IP es aproximada. Revisa la información antes de compartir este documento, ya que puede incluir la IP pública y datos de ubicación. No se envía el informe a Kup Consultores.</footer></body></html>';
+ win.document.open();win.document.write(html);win.document.close();
+ win.onload=()=>{win.focus();win.print();};
+}
+$('scan').disabled=false;$('scan').addEventListener('click',scan);$('refresh').addEventListener('click',scan);$('export').addEventListener('click',()=>{if(!snapshot)return;let a=document.createElement('a'),u=URL.createObjectURL(new Blob([JSON.stringify(snapshot,null,2)],{type:'application/json'}));a.href=u;a.download='cyber-device-intelligence.json';a.click();URL.revokeObjectURL(u)});$('export-pdf').addEventListener('click',exportPDF);
 scan();
 </script></body></html>
 <!-- Deployment retry: fresh GitHub Pages artifact for the location map update. -->
