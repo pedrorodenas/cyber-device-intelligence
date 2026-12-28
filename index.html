@@ -14,7 +14,7 @@ main{max-width:1450px;margin:auto;padding:25px clamp(14px,3vw,38px) 50px}
 .actions{display:flex;gap:9px;flex-wrap:wrap}button{border:1px solid var(--line);background:var(--panel2);color:var(--text);padding:10px 15px;border-radius:9px;cursor:pointer;font-weight:650}button.primary{background:#087f9b;border-color:#0aa6c7}button:disabled{opacity:.5;cursor:wait}
 .notice{background:#17263a;border:1px solid #344d6a;border-radius:12px;padding:13px 16px;margin:16px 0;color:#c5d5e8;font-size:12px}
 .notice strong{color:#fff}.notice a{color:var(--cyan)}
-.grid{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:14px}.card{grid-column:span 4;background:linear-gradient(155deg,var(--panel),#0e1929);border:1px solid var(--line);border-radius:14px;padding:17px;min-width:0}.card.wide{grid-column:span 8}.card.full{grid-column:1/-1}.card h3{margin:0 0 14px;font-size:14px;letter-spacing:.2px;display:flex;align-items:center;gap:8px}.ico{color:var(--cyan);font-size:17px}.kv{display:grid;grid-template-columns:minmax(105px, .8fr) 1.2fr;gap:8px 12px;padding:8px 0;border-bottom:1px solid #1e3047}.kv:last-child{border:0}.k{color:var(--muted);font-size:12px}.v{font-size:12px;font-weight:650;overflow-wrap:anywhere;text-align:right}.v.dim{color:var(--amber);font-weight:500}.metric{font-size:25px;font-weight:750;letter-spacing:-.6px}.sub{color:var(--muted);font-size:11px}.tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}.tile{background:#0b1727;border:1px solid #20344d;border-radius:10px;padding:12px}.tile .k{display:block}.tile .metric{font-size:18px;margin-top:5px}.mapbox{height:170px;border:1px solid var(--line);border-radius:10px;background:linear-gradient(135deg,#102c40,#0c192b);display:grid;place-items:center;text-align:center;color:var(--muted);padding:12px}.mapbox b{display:block;color:var(--text);font-size:17px}.footer{margin-top:22px;color:var(--muted);font-size:11px;text-align:center}
+.grid{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:14px}.card{grid-column:span 4;background:linear-gradient(155deg,var(--panel),#0e1929);border:1px solid var(--line);border-radius:14px;padding:17px;min-width:0}.card.wide{grid-column:span 8}.card.full{grid-column:1/-1}.card h3{margin:0 0 14px;font-size:14px;letter-spacing:.2px;display:flex;align-items:center;gap:8px}.ico{color:var(--cyan);font-size:17px}.kv{display:grid;grid-template-columns:minmax(105px, .8fr) 1.2fr;gap:8px 12px;padding:8px 0;border-bottom:1px solid #1e3047}.kv:last-child{border:0}.k{color:var(--muted);font-size:12px}.v{font-size:12px;font-weight:650;overflow-wrap:anywhere;text-align:right}.v.dim{color:var(--amber);font-weight:500}.metric{font-size:25px;font-weight:750;letter-spacing:-.6px}.sub{color:var(--muted);font-size:11px}.tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}.tile{background:#0b1727;border:1px solid #20344d;border-radius:10px;padding:12px}.tile .k{display:block}.tile .metric{font-size:18px;margin-top:5px}.mapbox{height:170px;border:1px solid var(--line);border-radius:10px;background:linear-gradient(135deg,#102c40,#0c192b);display:grid;place-items:center;text-align:center;color:var(--muted);padding:12px}.mapbox b{display:block;color:var(--text);font-size:17px}.tile button{margin-top:10px;width:100%;font-size:11px;padding:8px}.tile .sub{display:block;margin-top:7px;line-height:1.4}.tile .k{font-weight:700;color:var(--text);margin-bottom:6px}#extended-permissions .tile{display:flex;flex-direction:column;align-items:stretch}#extended-permissions .tile .sub:last-child{color:var(--cyan);overflow-wrap:anywhere}.footer{margin-top:22px;color:var(--muted);font-size:11px;text-align:center}
 @media(max-width:900px){.card,.card.wide{grid-column:span 6}.tiles{grid-template-columns:repeat(2,1fr)}}@media(max-width:600px){.card,.card.wide{grid-column:1/-1}.hero h2{font-size:21px}.tiles{grid-template-columns:repeat(2,1fr)}}
 </style></head>
 <body>
@@ -40,12 +40,21 @@ main{max-width:1450px;margin:auto;padding:25px clamp(14px,3vw,38px) 50px}
 <section class="card"><h3><span class="ico">▧</span> Almacenamiento web</h3><div id="storage"></div></section>
 <section class="card"><h3><span class="ico">⚙</span> Preferencias y privacidad</h3><div id="preferences"></div></section>
 <section class="card full"><h3><span class="ico">◉</span> Estado de permisos</h3><div id="permissions"></div><p class="sub">Solo se consulta el estado; no se solicita acceso.</p></section>
-<section class="card full"><h3><span class="ico">ⓘ</span> Datos no accesibles desde una página web convencional</h3><div class="tiles">
-<div class="tile"><span class="k">IP privada LAN</span><div class="metric">No accesible</div><span class="sub">Aislada por el navegador</span></div>
-<div class="tile"><span class="k">MAC física</span><div class="metric">No accesible</div><span class="sub">No expuesta a JavaScript</span></div>
-<div class="tile"><span class="k">Número de serie</span><div class="metric">No accesible</div><span class="sub">Protección del sistema</span></div>
-<div class="tile"><span class="k">Usuario del SO</span><div class="metric">No accesible</div><span class="sub">No se revela al sitio</span></div>
-</div></section>
+<section class="card full"><h3><span class="ico">ⓘ</span> Análisis ampliado con permisos</h3>
+<p class="sub" style="margin:-5px 0 14px">Cada opción explica qué dato puede facilitar y para qué se utiliza. El acceso solo se inicia cuando pulsas su botón; puedes cancelar la solicitud en el navegador. Los datos se muestran en esta página y no se envían ni se guardan.</p>
+<div class="tiles" id="extended-permissions">
+<div class="tile"><span class="k">Ubicación</span><div class="sub">Posición geográfica del dispositivo (coordenadas y precisión) para mostrar dónde se encuentra.</div><button data-permission="location">Permitir ubicación</button><div class="sub" id="result-location">Sin consultar</div></div>
+<div class="tile"><span class="k">Cámara</span><div class="sub">Comprueba el acceso y las características básicas de la cámara para verificar su disponibilidad. No se toma ni almacena vídeo.</div><button data-permission="camera">Probar cámara</button><div class="sub" id="result-camera">Sin consultar</div></div>
+<div class="tile"><span class="k">Micrófono</span><div class="sub">Comprueba el acceso y las características básicas del micrófono. No se graba ni almacena audio.</div><button data-permission="microphone">Probar micrófono</button><div class="sub" id="result-microphone">Sin consultar</div></div>
+<div class="tile"><span class="k">Notificaciones</span><div class="sub">Solicita permiso para mostrar notificaciones de esta web. No se enviarán notificaciones de prueba.</div><button data-permission="notifications">Solicitar permiso</button><div class="sub" id="result-notifications">Sin consultar</div></div>
+<div class="tile"><span class="k">Bluetooth</span><div class="sub">Abre el selector del navegador para que elijas un dispositivo cercano; solo muestra datos básicos del dispositivo elegido, sin conectarse.</div><button data-permission="bluetooth">Elegir dispositivo</button><div class="sub" id="result-bluetooth">Sin consultar</div></div>
+<div class="tile"><span class="k">Sensores de movimiento</span><div class="sub">Comprueba si el navegador permite acceder a orientación y movimiento. No se registran lecturas ni se mantiene un seguimiento.</div><button data-permission="sensors">Comprobar sensores</button><div class="sub" id="result-sensors">Sin consultar</div></div>
+<div class="tile"><span class="k">Portapapeles</span><div class="sub">Comprueba la disponibilidad y el permiso de lectura. Por privacidad, esta prueba nunca lee ni muestra el contenido copiado.</div><button data-permission="clipboard">Comprobar permiso</button><div class="sub" id="result-clipboard">Sin consultar</div></div>
+<div class="tile"><span class="k">Compartir pantalla</span><div class="sub">Permite elegir una pantalla o ventana y consultar sus dimensiones técnicas. No se captura, transmite ni almacena su contenido.</div><button data-permission="screen">Elegir pantalla</button><div class="sub" id="result-screen">Sin consultar</div></div>
+<div class="tile"><span class="k">USB, serie o HID</span><div class="sub">Permite elegir voluntariamente un periférico compatible y consultar fabricante, modelo e identificadores disponibles. No se abre ni controla.</div><button data-permission="devices">Elegir periférico</button><div class="sub" id="result-devices">Sin consultar</div></div>
+</div>
+<p class="sub" style="margin-top:12px">Importante: la disponibilidad depende del navegador, sistema operativo y HTTPS. Los selectores de Bluetooth, USB, serie y HID muestran únicamente el dispositivo que el visitante elige; no permiten listar todos los equipos de la red local.</p>
+</section>
 </div><div class="footer">Cyber Device Intelligence · Kup Consultores · Los campos dependen del navegador, permisos y políticas de privacidad.</div>
 </main>
 <script>
@@ -140,7 +149,63 @@ async function scan(){
   $('scan').disabled=false;$('refresh').disabled=false;$('export').disabled=!d;
  }
 }
-$('scan').disabled=false;$('scan').addEventListener('click',scan);$('refresh').addEventListener('click',scan);$('export').addEventListener('click',()=>{if(!snapshot)return;let a=document.createElement('a'),u=URL.createObjectURL(new Blob([JSON.stringify(snapshot,null,2)],{type:'application/json'}));a.href=u;a.download='cyber-device-intelligence.json';a.click();URL.revokeObjectURL(u)});
+
+async function runExtendedPermission(kind){
+ const out=$('result-'+kind); const btn=document.querySelector('[data-permission="'+kind+'"]');
+ const show=(s)=>{out.textContent=s};
+ btn.disabled=true;show('Esperando respuesta del navegador…');
+ const stop=(stream)=>{try{stream?.getTracks().forEach(t=>t.stop())}catch(e){}};
+ try{
+  if(kind==='location'){
+   if(!navigator.geolocation)throw new Error('Geolocalización no compatible.');
+   const pos=await new Promise((resolve,reject)=>navigator.geolocation.getCurrentPosition(resolve,reject,{enableHighAccuracy:false,timeout:12000,maximumAge:0}));
+   show('Permiso concedido · Latitud: '+pos.coords.latitude.toFixed(5)+' · Longitud: '+pos.coords.longitude.toFixed(5)+' · Precisión aprox.: '+Math.round(pos.coords.accuracy)+' m. Se usa solo para mostrar la ubicación.');
+  }else if(kind==='camera'||kind==='microphone'){
+   if(!navigator.mediaDevices?.getUserMedia)throw new Error('API no disponible; requiere HTTPS y navegador compatible.');
+   const stream=await navigator.mediaDevices.getUserMedia(kind==='camera'?{video:true,audio:false}:{audio:true,video:false});
+   const track=stream.getVideoTracks()[0]||stream.getAudioTracks()[0];const settings=track?.getSettings?.()||{};
+   const detail=kind==='camera'?('Cámara autorizada'+(settings.width?' · '+settings.width+'×'+settings.height:'')):'Micrófono autorizado'+(settings.sampleRate?' · '+settings.sampleRate+' Hz':'');
+   stop(stream);show(detail+'. Pista detenida inmediatamente; no se capturó ni guardó contenido.');
+  }else if(kind==='notifications'){
+   if(!('Notification' in window))throw new Error('Notificaciones no compatibles.');
+   const p=await Notification.requestPermission();show('Estado: '+({granted:'Concedido',denied:'Denegado',default:'No concedido'}[p]||p)+'. Se utiliza para permitir avisos de esta web.');
+  }else if(kind==='bluetooth'){
+   if(!navigator.bluetooth?.requestDevice)throw new Error('Web Bluetooth no compatible en este navegador.');
+   const dev=await navigator.bluetooth.requestDevice({acceptAllDevices:true});
+   show('Dispositivo elegido: '+(dev.name||'Nombre no facilitado')+'. Identificador: '+(dev.id||'No disponible')+'. No se ha establecido conexión.');
+  }else if(kind==='sensors'){
+   const states=[];
+   for(const name of ['DeviceMotionEvent','DeviceOrientationEvent']){
+    const C=window[name];if(!C){states.push(name+': no compatible');continue}
+    if(typeof C.requestPermission==='function'){const p=await C.requestPermission();states.push(name+': '+(p==='granted'?'permiso concedido':p))}
+    else states.push(name+': API disponible; el navegador no ofrece solicitud explícita');
+   }
+   show(states.join(' · ')+'. No se han leído ni registrado valores de movimiento.');
+  }else if(kind==='clipboard'){
+   if(!navigator.clipboard?.readText)throw new Error('Lectura del portapapeles no compatible o bloqueada.');
+   let state='El navegador no expone el estado del permiso.';
+   try{if(navigator.permissions?.query){const p=await navigator.permissions.query({name:'clipboard-read'});state='Estado del permiso: '+p.state}}catch(e){}
+   show('API disponible. '+state+'. No se ha leído el texto ni ningún dato del portapapeles.');
+  }else if(kind==='screen'){
+   if(!navigator.mediaDevices?.getDisplayMedia)throw new Error('Compartir pantalla no compatible; requiere HTTPS.');
+   const stream=await navigator.mediaDevices.getDisplayMedia({video:true,audio:false});
+   const track=stream.getVideoTracks()[0],s=track?.getSettings?.()||{};
+   show('Selección autorizada'+(s.width?' · '+s.width+'×'+s.height:'')+(s.frameRate?' · '+s.frameRate+' fps':'')+'. Captura detenida inmediatamente; no se ha leído ni guardado la imagen.');
+   stop(stream);
+  }else if(kind==='devices'){
+   const choices=[];
+   if(navigator.usb?.requestDevice){try{const d=await navigator.usb.requestDevice({filters:[]});choices.push('USB: '+(d.productName||'Modelo no facilitado')+' · fabricante '+(d.manufacturerName||'No disponible')+' · IDs '+d.vendorId+':'+d.productId)}catch(e){if(e.name!=='NotFoundError')throw e}}
+   if(navigator.serial?.requestPort){try{const p=await navigator.serial.requestPort();const i=p.getInfo?.()||{};choices.push('Serie: puerto elegido'+(i.usbVendorId?' · vendor '+i.usbVendorId:'')+(i.usbProductId?' · product '+i.usbProductId:''))}catch(e){if(e.name!=='NotFoundError')throw e}}
+   if(navigator.hid?.requestDevice){try{const a=await navigator.hid.requestDevice({filters:[]});if(a.length)choices.push('HID: '+a.map(d=>(d.productName||'Dispositivo')+' · '+d.vendorId+':'+d.productId).join('; '))}catch(e){if(e.name!=='NotFoundError')throw e}}
+   if(!choices.length)show('No se seleccionó ningún periférico o las API no están disponibles.');
+   else show(choices.join(' | ')+'. Solo se consultaron metadatos; no se abrió ni controló el dispositivo.');
+  }
+ }catch(e){
+  show(e.name==='NotAllowedError'||e.name==='PermissionDeniedError'?'Solicitud cancelada o permiso denegado.':(e.message||'No se pudo completar la comprobación.'));
+ }finally{btn.disabled=false}
+}
+document.querySelectorAll('[data-permission]').forEach(b=>b.addEventListener('click',()=>runExtendedPermission(b.dataset.permission)));
+\n$('scan').disabled=false;$('scan').addEventListener('click',scan);$('refresh').addEventListener('click',scan);$('export').addEventListener('click',()=>{if(!snapshot)return;let a=document.createElement('a'),u=URL.createObjectURL(new Blob([JSON.stringify(snapshot,null,2)],{type:'application/json'}));a.href=u;a.download='cyber-device-intelligence.json';a.click();URL.revokeObjectURL(u)});
 scan();
 </script></body></html>
 <!-- Deployment retry: fresh GitHub Pages artifact for the location map update. -->
